@@ -20,6 +20,9 @@ Live pages hosted on GitHub Pages. Click any link to open it.
 
 - [Paper Arcade home](https://jaywang64.github.io/quick-pages/paper-arcade/)
 - [Input Run](https://jaywang64.github.io/quick-pages/paper-arcade/games/input-run/)
+- [Klaw Quest](https://jaywang64.github.io/quick-pages/paper-arcade/games/klaw-quest/)
+  - [Pencil edition](https://jaywang64.github.io/quick-pages/paper-arcade/games/klaw-quest/pencil/)
+  - [Super edition](https://jaywang64.github.io/quick-pages/paper-arcade/games/klaw-quest/super/)
 - [Mario Danger 1](https://jaywang64.github.io/quick-pages/paper-arcade/games/mario-danger-1/)
 - [Mario Danger 2](https://jaywang64.github.io/quick-pages/paper-arcade/games/mario-danger-2/)
 - [Monster Truck Dash](https://jaywang64.github.io/quick-pages/paper-arcade/games/monster-truck-dash/)
