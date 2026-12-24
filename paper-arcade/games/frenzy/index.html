@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Five-Minute Frenzy · Paper Arcade</title>
+<link rel="icon" href="../../favicon.svg">
+<link rel="stylesheet" href="style.css">
+<header>
+<a href="../../">← All games</a>
+<h1>Five-Minute Frenzy</h1>
+<nav><a href="?paper" id="paper">Paper</a><a href="?arcade" id="arcade">Arcade</a></nav>
+</header>
+<main>
+<section class="screen">
+<div class="bar">
+<b id="clock">5:00</b><b id="score"></b><strong id="gear"></strong>
+<button id="sound" aria-label="Toggle sound">Sound on</button>
+<button id="pause">Pause</button><button id="reset" aria-label="Restart">↻</button>
+</div>
+<div class="stage">
+<canvas aria-label="Collect coins, battle the zombie horde and reach the flag within five minutes."></canvas>
+<div id="overlay" hidden><div><b id="result"></b><p id="details"></p><button id="again">Play again</button></div></div>
+</div>
+<div id="hint" role="status">Collect coins and race to the flag! Move to start.</div>
+</section>
+<div class="touch"><button data-key="left" aria-label="Left">◀</button><button data-key="right" aria-label="Right">▶</button><button data-key="down">Duck</button><button data-key="hit">Attack</button><button data-key="jump">Jump</button></div>
+<footer><span><kbd>← →</kbd> Move</span><span><kbd>↑ / Space</kbd> Jump</span><span><kbd>↓ / Left click</kbd> Duck</span><span><kbd>X / Right click</kbd> Attack</span><span><kbd>R</kbd> Restart</span></footer>
+</main>
+<script type="module" src="play.js"></script>
+</html>
