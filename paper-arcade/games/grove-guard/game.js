@@ -2,13 +2,15 @@
 const types=[
  ['Turret',60,66,9,.32,'Rapid single shots'],
  ['Rail',105,113,38,1.65,'Pierces a straight line'],
- ['Mortar',95,94,32,1.8,'Area damage on impact'],
+ ['Mortar',95,94,42,1.8,'Blast leaves burning ground for 2s'],
  ['Frost',75,63,6,1.25,'Slows nearby foes by 50%'],
- ['Scatter',85,77,10,.94,'Seven shots in a wide fan'],
- ['Storm',125,73,25,1.12,'Lightning jumps to 4 foes']
+ ['Scatter',85,77,12,.85,'9 pellets · Up to double damage up close'],
+ ['Storm',125,73,30,1.12,'Chains to 6 · Overload hits up to 12 every 5th shot']
 ];
 const names=['Slimes','Runners','Armor','Bats','King slime'];
 let meteor=false,aim=false;
+let fires=[];
+const blastRadius=42;
 let cash,lives,wave,best=0,playing,paused,dead,units,towers,queue,fx,shots,delay,place,choice,rate=1,sound=true,audioCtx,clock=0,flash=0,hover=-1;
 try{best=Number(localStorage.groveBest)||0}catch{}
 function tone(f,d=.08,volume=.035,type='square'){
@@ -20,6 +22,7 @@ function tone(f,d=.08,volume=.035,type='square'){
 }
 document.addEventListener('pointerdown',()=>{try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}},true)
 function reset(){
+ fires=[];
  $('shop').inert=board.inert=$('speed').disabled=false;
  meteor=aim=false;lives=20;cash=180;wave=0;playing=paused=dead=false;units=[];towers=[];queue=[];shots=[];fx=[];place=choice=-1;rate=1;$('speed').textContent='1×';$('modal').close();refresh()
 }
@@ -76,14 +79,24 @@ function fire(t){
  if(!near.length)return;
  let target=near[0],[X,Y]=pos(target.d),a=t.a=Math.atan2(Y-y,X-x);
  t.wait=cd;t.kick=.12;
- tone([245,790,95,900,147,520][k],k===2?.25:.105,.021,k===3?'sine':'sawtooth');
+ if(k===2){tone(125,.27,.04,'triangle');tone(87,.16,.025,'sawtooth')}
+ else if(k===4){tone(185,.13,.03,'sawtooth');tone(380,.055,.018)}
+ else if(k!==5)tone([245,790,0,900][k],.105,.021,k===3?'sine':'sawtooth');
  if(k===0){hit(target,d,k);effect('beam',x,y,gold,.095,{X,Y})}
  if(k===1||k===4){
- for(let j=k===1?0:-3;j<=(k===1?0:3);j++){
- let u=Math.cos(a+j*.21),v=Math.sin(a+j*.21),dist=r;
+ const spread=k===4?4:0;
+ for(let j=-spread;j<=spread;j++){
+ let u=Math.cos(a+j*.16),v=Math.sin(a+j*.16),dist=r;
  let hits=near.map(e=>{let [b,h]=pos(e.d);b-=x;h-=y;return {e,f:b*u+h*v,g:Math.abs(b*v-h*u)}}).filter(p=>p.f>0&&p.g<=(p.e.kind===4?13:8)).sort((a,b)=>a.f-b.f);
- for(let p of hits){hit(p.e,d,k);if(k===4){dist=p.f;break}}
- effect('beam',x,y,tones[k],.16,{X:x+dist*u,Y:y+dist*v})
+ for(let p of hits){
+  if(k===1){hit(p.e,d,k);continue}
+  dist=p.f;
+  // Full bonus within 40 pixels, tapering to base damage at the range edge.
+  const distance=Math.hypot(p.f,p.g);
+  hit(p.e,Math.round(d*(1+Math.min(1,(r-distance)/(r-40)))),k);
+  break
+ }
+ effect(k===4?'pellet':'beam',x,y,tones[k],.16,{X:x+dist*u,Y:y+dist*v})
  }
  }
  if(k===2){
@@ -95,10 +108,18 @@ function fire(t){
  effect('ring',x,y,tones[k],.42,{r})
  }
  if(k===5){
+ t.charge=((t.charge||0)+1)%5;
+ const overload=t.charge===0;
+ tone(overload?1050:560,.16,.024,'sawtooth');
+ if(overload){
+  tone(260,.4,.035);tone(1570,.28,.02,'triangle');
+  effect('ring',x,y,'#ca64ff',.35,{r:32});
+  effect('label',x-18,y-16,'#efbdff',.65,{label:'OVERLOAD'})
+ }
  let seen=[],b=x,h=y;
- while(target&&seen.length<4){
- [X,Y]=pos(target.d);hit(target,d,k);seen.push(target);effect('bolt',b,h,tones[k],.21,{X,Y});b=X;h=Y;
- target=units.find(e=>e.hp>0&&!seen.includes(e)&&Math.hypot(pos(e.d)[0]-b,pos(e.d)[1]-h)<47)
+ while(target&&seen.length<(overload?12:6)){
+ [X,Y]=pos(target.d);hit(target,d,k);seen.push(target);effect('bolt',b,h,tones[k],overload?.32:.19,{X,Y,overload});b=X;h=Y;
+ target=units.find(e=>e.hp>0&&!seen.includes(e)&&Math.hypot(pos(e.d)[0]-b,pos(e.d)[1]-h)<=60)
  }
  }
 }
@@ -113,16 +134,29 @@ function tick(dt){
  }
  units.sort((a,b)=>b.d-a.d);
  for(let t of towers){t.kick-=dt;if((t.wait-=dt)<=0)fire(t)}
+ // Eight quarter-second pulses. Each patch deals 40% extra over its lifetime.
+ fires=fires.filter(f=>{
+  f.left-=dt;
+  if(f.left<=1e-8){
+   f.left+=.25;f.pulses--;
+   for(const e of units)if(Math.hypot(pos(e.d)[0]-f.x,pos(e.d)[1]-f.y)<=blastRadius)hit(e,f.damage,2)
+  }
+  return f.pulses>0
+ });
  shots=shots.filter(s=>{
  if((s.left-=dt)>0)return true;
- let radius=s.meteor?56:32;
+ let radius=s.meteor?56:blastRadius;
+ if(!s.meteor){
+  fires.push({x:s.X,y:s.Y,damage:Math.round(s.d*.05),left:.25,pulses:8});
+  tone(112,.38,.066,'triangle');effect('pop',s.X,s.Y,'#ffdc52',.38)
+ }
  effect('ring',s.X,s.Y,'#ff8736',.32,{r:radius});tone(72,.18);
  for(let e of units)if(Math.hypot(pos(e.d)[0]-s.X,pos(e.d)[1]-s.Y)<=radius)hit(e,s.d,2);
  return false
  })
  units=units.filter(e=>e.hp>0);
  if(!queue.length&&!units.length&&!shots.length){
- meteor=aim=playing=false;cash+=waveBonus(wave);best=Math.max(best,wave);
+ fires=[];meteor=aim=playing=false;cash+=waveBonus(wave);best=Math.max(best,wave);
  try{localStorage.groveBest=best}catch{}
  tone(1040,.4);refresh()
  }
@@ -145,10 +179,25 @@ function drawMeteorBorder(){
  c.lineWidth=1;c.strokeStyle='#962d09';c.strokeRect(5.5,5.5,w-11,h-11);
  c.restore()
 }
+function drawFire(f){
+ const fade=Math.min(1,(f.pulses-1+f.left*4)/2);
+ c.globalAlpha=fade;
+ c.beginPath();c.arc(f.x,f.y,blastRadius,0,Math.PI*2);
+ c.fillStyle='#e23d0038';c.fill();c.strokeStyle='#ff631294';c.stroke();
+ for(let i=0;i<24;i++){
+  const r=38*Math.sqrt((i+.5)/24),a=i*2.4;
+  const x=f.x+r*Math.cos(a),y=f.y+r*Math.sin(a);
+  const h=4+Math.round(2*Math.sin(clock*15+i));
+  box(x-2,y-h,4,h,'#fa4b13');box(x-1,y-h+1,2,h-1,'#ffdf44');
+  box(x+Math.sin(i+clock*9),y-h-2,1,2,'#ff9820')
+ }
+ c.globalAlpha=1
+}
 function draw(){
  c.drawImage(map,0,0);
  for(let i=0;i<15;i++)box(336+i,74+Math.sin(i*.36-clock*5)*1.6,1,10-i%3,'#f43444')
  for(let i=0;i<6;i++)box((i*9+clock*5)%39,162+i*3,5,1,'#c6fffa')
+ if(!dead)for(const f of fires)drawFire(f);
  for(let [i,[x,y]] of plots.entries())if(!towers.some(t=>t.i===i))pad(x,y,choice>=0||i===place||i===hover);
  let t=towers.find(t=>t.i===place),p=place>=0?place:hover;
  if(p>=0&&(t||choice>=0)){
@@ -160,6 +209,10 @@ function draw(){
   const y=b.y+(b.kick>0?1:0);
   if(b===t)outlineTower(b.x,y,b.k,b.a);
   tower(b.x,y,b.k,b.a);
+  if(b.k===5&&b.charge===4){
+   oval(b.x,y-6,5,6,'#f194ff99');
+   box(b.x-1,y-9,3,7,'#ffffff')
+  }
   levelDots(b.x,b.y,b.l)
  }
  if(dead)return;
@@ -168,7 +221,18 @@ function draw(){
  for(let f of fx){
  let {x,y,X,Y,color,type}=f,u=1-f.life/f.ttl;c.globalAlpha=Math.min(1,2-2*u);
  if(type==='beam'){line(x,y-5,X,Y-3,3,color);line(x,y-5,X,Y-3,1,white)}
- if(type==='bolt'){let b=(x+X)/2+5,h=(y+Y)/2-9;line(x,y-6,b,h,3,color);line(b,h,X,Y,3,color);line(b,h,X,Y,1,white)}
+ if(type==='pellet'){
+  const p=.15+.85*u;
+  const b=x+(X-x)*p,h=y-5+(Y-y)*p;
+  line(b-(X-x)*.19,h-(Y-y)*.19,b,h,2,color);box(b-1,h-1,3,3,white)
+ }
+ if(type==='bolt'){
+  let b=(x+X)/2+5,h=(y+Y)/2-9;
+  if(f.overload){line(x,y-6,b,h,7,'#8525fb99');line(b,h,X,Y-6,7,'#8525fb99')}
+  for(const w of [f.overload?5:3,1]){
+   line(x,y-6,b,h,w,w===1?white:color);line(b,h,X,Y-6,w,w===1?white:color)
+  }
+ }
  if(type==='ring'){c.beginPath();c.arc(x,y,2+f.r*u,0,7);c.fillStyle=color+'55';c.fill();c.strokeStyle=color;c.lineWidth=3;c.stroke();c.lineWidth=1}
  if(type==='pop')for(let i=0;i<8;i++)box(x+Math.cos(i*2.35)*u*15,y+Math.sin(i*2.35)*u*15,3,3,color)
  if(type==='label'){c.font='15px pixel';c.lineWidth=3;c.strokeStyle=ink;c.strokeText(f.label,x-6,y-u*14);c.fillStyle=gold;c.fillText(f.label,x-6,y-u*14);c.lineWidth=1}
@@ -239,11 +303,12 @@ function refresh(){
  $('shop').style.display=t?'none':'grid';$('inspect').style.display=t?'flex':'none';
  let hint=playing?'Tap a tower to upgrade or sell it.':wave?'+'+waveBonus(wave)+' gold bonus':'Pick a tower, then tap a + to build.';
  if(place>=0&&!t)hint='Choose a tower to build here.';
- if(choice>=0){let s=spec(choice);hint=s.desc+'  ·  '+s.d+' damage  ·  '+(cash<s.cost?'Need '+(s.cost-cash)+' more gold':'Tap a + to build')}
+ if(choice>=0){let s=spec(choice);hint=s.desc+'  ·  '+s.d+(choice===4?' per pellet':' damage')+'  ·  '+(cash<s.cost?'Need '+(s.cost-cash)+' more gold':'Tap a + to build')}
  if(t){
  let {name,d,cd,price,desc}=spec(t.k,t.l),refund=Math.floor(t.paid*.75);
- hint=desc+'  ·  '+(t.l===4?'Max level':'Next level deals '+spec(t.k,t.l+1).d+' damage');
- let html='<div id="details">'+name+' · Lv '+t.l+'<small>'+d+' damage every '+cd.toFixed(2)+'s</small></div><button id="up" '+(t.l===4||cash<price?'disabled':'')+'>'+(t.l===4?'Max':'Upgrade '+price)+'</button><button id="sell">Sell '+refund+'</button><button id="close" aria-label="Close">×</button>';
+ const damageUnit=t.k===4?' per pellet':' damage';
+ hint=desc+'  ·  '+(t.l===4?'Max level':'Next level deals '+spec(t.k,t.l+1).d+damageUnit);
+ let html='<div id="details">'+name+' · Lv '+t.l+'<small>'+d+damageUnit+' every '+cd.toFixed(2)+'s</small></div><button id="up" '+(t.l===4||cash<price?'disabled':'')+'>'+(t.l===4?'Max':'Upgrade '+price)+'</button><button id="sell">Sell '+refund+'</button><button id="close" aria-label="Close">×</button>';
  if(lastInspect!==html){
  lastInspect=html;$('inspect').innerHTML=html;
  }
