@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grove Guard</title>
+<style>
+@font-face{font-family:pixel;src:url(jersey.ttf?v=11)}
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#28304a66,transparent 74%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23212539' d='M15 13h2v6h-2zM13 15h6v2h-6z'/%3E%3C/svg%3E") #131625;color:#fff6df;font:24px/1 pixel,monospace;min-height:100svh;display:grid;place-items:center;user-select:none}
+main{width:min(96vw,1000px,calc((100svh - 307px)*1.846));min-width:min(96vw,660px);padding:12px 0 18px}
+header,.stats,.line,.tools,button,.stat{display:flex;align-items:center;gap:8px}
+header,.stats,.line{justify-content:space-between}
+header{margin-bottom:13px}
+h1{display:flex;align-items:center;gap:10px;margin:0;font:normal 48px/.9 pixel;text-shadow:0 4px #090d19;white-space:nowrap}
+h1 span{color:#ffce52}
+canvas{image-rendering:pixelated;display:block}
+button,.panel{border:3px solid #090e1b;border-radius:10px;background:#292e48;color:inherit;box-shadow:inset 0 2px #505674,0 3px #090e1b}
+button{font:inherit;cursor:pointer;justify-content:center;padding:6px 11px;background:#353b59}
+button:active{transform:translateY(2px)}
+button:disabled{cursor:default;color:#a4a8bc}
+@media(hover:hover){button:hover:enabled{filter:brightness(1.16)}}
+.tools button{height:42px;min-width:44px}
+.stats{padding:9px 2.8%;font-size:30px;position:relative}
+#activeWave{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;white-space:nowrap;background:#292e48;color:#ffda76;border:3px solid #101626;border-top:0;border-radius:0 0 9px 9px;padding:1px 13px 4px;font-size:clamp(19px,3vw,26px)}
+#activeWave:empty{display:none}
+.stat small{font:20px pixel;color:#c2c7e1;letter-spacing:1px}
+.gold{color:#ffcf51}
+#board{width:100%;cursor:pointer;border-block:3px solid #101626}
+#board.aim{cursor:crosshair;border-color:#b7430d}
+.panel{overflow:hidden}
+#shop{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;flex:1}
+#shop button{flex-direction:column;gap:0;padding:4px 0 6px;font-size:23px;position:relative;border-radius:8px}
+#shop canvas{width:52px}
+#shop small{display:flex;align-items:center;gap:4px;font-size:20px}
+#shop small canvas{width:15px}
+#shop button.selected{border-color:#ffcf51;background:#554637;box-shadow:inset 0 2px #a88649,0 3px #120e16}
+#shop button.poor{background:#262a3e;color:#a4a9bc;box-shadow:inset 0 2px #383e55,0 3px #090e1b}
+#shop .poor canvas{filter:grayscale(1) brightness(.78)}
+#shop .poor small{color:#a4a9bc}
+.line{padding:10px;gap:12px}
+#go,.primary{background:#ffc23e;color:#37202a;box-shadow:inset 0 4px #ffe684,inset 0 -5px #da7826,0 3px #090e1b}
+#go{align-self:stretch;flex-direction:column;gap:6px;font-size:30px;width:22%}
+#go.active{color:#fff;background:#23283f;box-shadow:inset 0 3px #161a2c}
+#go.active:disabled{background:#303345;color:#9a9eaf;text-decoration:line-through 2px}
+#hint{text-align:center;color:#c1c8e6;font-size:22px;min-height:30px;padding-top:10px;white-space:pre-line;line-height:1.1}
+#inspect{display:none;flex:1;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#inspect button{min-height:44px}
+#details{flex:1;min-width:175px}
+#details small{display:block;font-size:19px;color:#b4bfdc}
+dialog{width:min(340px,90vw);text-align:center;padding:24px}
+dialog::backdrop{background:#090c1dbf}
+dialog button{width:100%;margin-top:14px}
+#hideLoss{position:absolute;right:8px;top:7px;margin:0;width:auto;font-size:20px;min-height:38px}
+#hideLoss[hidden]{display:none}
+#hideLoss:not([hidden])+h2{margin-top:24px}
+#shop[inert]{opacity:.55}
+h2{font:42px pixel;margin:0 0 12px}
+@media(max-width:760px){
+main{width:98vw;min-width:0}
+body{font-size:21px;align-items:start}
+h1{font-size:clamp(27px,8vw,38px);gap:4px}
+h1 canvas{width:32px}
+header{margin:0 4px 10px}
+.tools{gap:4px}.tools button{padding:4px;min-width:38px;height:38px}
+.stats{font-size:24px;padding:9px 2%}.stat{gap:4px}.stat small{font-size:16px;letter-spacing:0}.stat canvas{width:19px}
+.line{flex-direction:column;align-items:stretch;padding:8px}
+#go{width:100%;height:52px;flex-direction:row;gap:14px;font-size:26px}
+#shop{grid-template-columns:repeat(3,1fr)}
+#shop button{display:grid;grid-template-columns:42% 58%;font-size:21px;padding:7px 1px}
+#shop canvas{grid-row:span 2;width:100%}#shop small{justify-content:center}
+#hint{font-size:19px;padding:12px 6px}
+#inspect{gap:6px}#details{flex-basis:100%;text-align:center}
+}
+@media(max-width:520px){#board{height: min(78vw,41svh)}}
+@media(orientation:landscape) and (max-height:540px){
+main{width:min(99vw,155svh);min-width:0;padding:0}
+header{position:absolute;right:1%;top:3px}h1{display:none}
+#hint{font-size:17px;padding:5px 0 0;min-height:0}
+.stats{padding:4px 6px;width:74%;font-size:20px}
+#activeWave{font-size:18px;padding:0 10px 2px}
+.tools button{height:32px;min-width:32px;padding:0}
+section.panel{display:grid;grid-template-columns:74% 26%}
+.stats{grid-column:span 2}
+#shop{grid-template-columns:repeat(2,1fr);gap:3px}
+#shop button{display:flex;font-size:16px;padding:1px}
+#shop canvas{width:30px}#shop small{font-size:15px}
+.line{padding:3px;flex-direction:column;gap:5px}
+#go{width:100%;height:40px;font-size:18px}
+#details{min-width:0}
+#inspect{align-content:center}
+#board{height:100%}
+#go.ready{font-size:17px}
+}
+#go.ready{background:#f8723f;color:#230f20;box-shadow:inset 0 3px #ffac56,inset 0 -5px #b63f38}
+#go.aim{background:#ffe672}
+@media(min-width:761px) and (min-height:541px){.line{min-height:139px}#go{font-size:clamp(21px,2.6vw,30px)}}
+@media(max-width:520px) and (orientation:portrait){#inspect{min-height:126px}main{padding-top:4svh}}
+@media(max-height:700px) and (orientation:portrait){main{padding-top:6px}#board{height:38svh}}
+@media(max-width:420px),(orientation:landscape) and (max-height:540px){
+ .stats{gap:3px}
+ .stat{gap:3px}
+ .stat canvas{max-width:18px}
+ .stat small{font-size:16px;letter-spacing:0}
+}
+@media(max-width:360px){
+ .stats{font-size:21px}
+ .stats .stat:has(#best) small{display:none}
+}
+</style></head>
+<body><main>
+<header><h1><canvas id="logo" width="24" height="24" style="max-width:48px;width:1em"></canvas><div>GROVE <span>GUARD</span></div></h1>
+<div class="tools"><button id="sound" aria-label="Toggle sound"></button><button id="speed" aria-label="Game speed">1×</button><button id="pause" aria-label="Pause">Ⅱ</button></div></header>
+<section class="panel">
+<div class="stats">
+<div class="stat"><i data-icon="heart"></i><span id="life"></span></div>
+<div class="stat gold"><i data-icon="coin"></i><span id="money"></span></div>
+<div class="stat" id="enemies"><i data-icon="slime" role="img" aria-label="Enemies"></i><span id="remaining"></span><small>LEFT</small></div>
+<div class="stat"><i data-icon="flag"></i><small>WAVE</small><span id="wave"></span></div>
+<div class="stat"><i data-icon="cup"></i><small>BEST</small><span id="best"></span></div>
+<div id="activeWave" role="status"></div>
+</div>
+<canvas id="board" width="384" height="208" aria-label="Forest battlefield. Tap a plus to build."></canvas>
+<div class="line"><div id="shop"></div><div id="inspect"></div><button id="go"></button></div>
+</section>
+<div id="hint" aria-live="polite"></div>
+<dialog class="panel" id="modal"><button id="hideLoss" hidden>Hide</button><h2 id="title"></h2><div id="score"></div><button class="primary" id="resume">Resume</button><button id="restart">Restart</button></dialog>
+</main><script src="art.js?v=11"></script><script src="game.js?v=11"></script></body></html>
