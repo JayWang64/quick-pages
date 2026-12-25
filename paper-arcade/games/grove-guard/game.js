@@ -46,7 +46,7 @@ function waveLabel(n){
  for(let i=1;i<=n;i++)if(waveKind(i)===kind)count++;
  return 'Wave '+n+': '+names[kind]+' '+roman(count)
 }
-const waveBonus=n=>28+n;
+const waveBonus=n=>30+5*n;
 function awardWave(){
  const base=waveBonus(wave);
  const saved=meteor?5:0;
