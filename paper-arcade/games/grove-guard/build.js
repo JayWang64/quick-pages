@@ -1,1 +1,1 @@
-window.groveBuild = {"commit":"b4b172e167fa7211f3de310edc6b94b7f4c1228c","version":"1.14","date":"2026-12-25T17:53:51.2697889Z"};
+window.groveBuild = {"commit":"a14eeab7b38653fa55b3f70969d1d39cd260d84d","version":"1.15","date":"2026-12-25T17:56:52.3317060Z"};
