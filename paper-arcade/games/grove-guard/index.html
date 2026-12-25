@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Grove Guard</title>
 <style>
-@font-face{font-family:pixel;src:url(jersey.ttf?v=1.15)}
+@font-face{font-family:pixel;src:url(jersey.ttf?v=1.16)}
 *{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#28304a66,transparent 74%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23212539' d='M15 13h2v6h-2zM13 15h6v2h-6z'/%3E%3C/svg%3E") #131625;color:#fff6df;font:24px/1 pixel,monospace;min-height:100svh;display:grid;place-items:center;user-select:none}
 main{width:min(96vw,1000px,calc((100svh - 307px)*1.846));min-width:min(96vw,660px);padding:12px 0 18px}
@@ -25,7 +25,12 @@ button:disabled{cursor:default;color:#a4a8bc}
 #buildInfo dt{color:#bdc6e0}
 #buildInfo dd{margin:0;text-align:right}
 #buildInfo a{color:#79eaff;text-underline-offset:3px;font:17px monospace}
-.stats{padding:9px 2.8%;font-size:30px;position:relative}
+.stats{padding:5px 2.8%;font-size:30px;position:relative}
+.records{display:grid;grid-template-columns:auto minmax(3.6ch,auto) auto minmax(3.6ch,auto);align-items:center;column-gap:8px;font-size:25px;line-height:.92;text-align:right}
+.records small{font:18px/.95 pixel;text-align:left;color:#c2c7e1}
+.records .recordLabel{border-left:1px solid #5a617d;padding-left:12px;margin-left:6px;color:#ffcf51}
+#points,#highScore{color:#76edff}
+#score{white-space:pre-line;line-height:1.25}
 #activeWave{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;white-space:nowrap;background:#292e48;color:#ffda76;border:3px solid #101626;border-top:0;border-radius:0 0 9px 9px;padding:1px 13px 4px;font-size:clamp(19px,3vw,26px)}
 #activeWave:empty{display:none}
 .stat small{font:20px pixel;color:#c2c7e1;letter-spacing:1px}
@@ -67,7 +72,7 @@ h1{font-size:clamp(27px,8vw,38px);gap:4px}
 h1 canvas{width:32px}
 header{margin:0 4px 10px}
 .tools{gap:4px}.tools button{padding:4px;min-width:38px;height:38px}
-.stats{font-size:24px;padding:9px 2%}.stat{gap:4px}.stat small{font-size:16px;letter-spacing:0}.stat canvas{width:19px}
+.stats{font-size:24px;padding:5px 2%}.stat{gap:4px}.stat small{font-size:16px;letter-spacing:0}.stat canvas{width:19px}
 .line{flex-direction:column;align-items:stretch;padding:8px}
 #go{width:100%;height:52px;flex-direction:row;gap:14px;font-size:26px}
 #shop{grid-template-columns:repeat(3,1fr)}
@@ -110,7 +115,12 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 }
 @media(max-width:360px){
  .stats{font-size:21px}
- .stats .stat:has(#best) small{display:none}
+ #enemies small{display:none}
+}
+@media(max-width:760px),(orientation:landscape) and (max-height:540px){
+ .records{font-size:21px;column-gap:4px}
+ .records small{font-size:16px}
+ .records .recordLabel{padding-left:6px;margin-left:2px}
 }
 #hint:empty{display:none}
 #rewards:not([hidden]){display:grid;grid-template-columns:1fr auto;width:min(270px,92%);margin:12px auto 0;color:#c1c8e6;font-size:21px;line-height:1.05}
@@ -126,8 +136,10 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 <div class="stat"><i data-icon="heart"></i><span id="life"></span></div>
 <div class="stat gold"><i data-icon="coin"></i><span id="money"></span></div>
 <div class="stat" id="enemies"><i data-icon="slime" role="img" aria-label="Enemies"></i><span id="remaining"></span><small>LEFT</small></div>
-<div class="stat"><i data-icon="flag"></i><small>WAVE</small><span id="wave"></span></div>
-<div class="stat"><i data-icon="cup"></i><small>BEST</small><span id="best"></span></div>
+<div class="records">
+<small>WAVE</small><span id="wave"></span><small class="recordLabel">BEST</small><span id="best" aria-label="Best wave cleared"></span>
+<small>SCORE</small><span id="points"></span><small class="recordLabel">BEST</small><span id="highScore" aria-label="Best score"></span>
+</div>
 <div id="activeWave" role="status"></div>
 </div>
 <canvas id="board" width="384" height="208" aria-label="Forest battlefield. Tap a plus to build."></canvas>
@@ -151,4 +163,4 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 </dl>
 <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
-</main><script src="art.js?v=1.15"></script><script src="build.js?v=1.15"></script><script src="game.js?v=1.15"></script></body></html>
+</main><script src="art.js?v=1.16"></script><script src="build.js?v=1.16"></script><script src="game.js?v=1.16"></script></body></html>

@@ -13,7 +13,16 @@ let startingLives=0;
 let fires=[];
 const blastRadius=42;
 let cash,lives,wave,best=0,playing,paused,dead,units,towers,queue,fx,shots,delay,place,choice,rate=1,sound=true,audioCtx,clock=0,flash=0,hover=-1;
-try{best=Number(localStorage.groveBest)||0}catch{}
+let points=0,highScore=0;
+function record(key,value){
+ try{
+  const saved=Number(localStorage.getItem(key))||0;
+  if(value>saved)localStorage.setItem(key,value);
+  return Math.max(value,saved)
+ }catch{return value}
+}
+best=record('groveBest',0);
+highScore=record('groveHighScore',0);
 function tone(f,d=.08,volume=.035,type='square'){
  if(!sound||!audioCtx)return;
  let a=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
@@ -23,6 +32,7 @@ function tone(f,d=.08,volume=.035,type='square'){
 }
 document.addEventListener('pointerdown',()=>{try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}},true)
 function reset(){
+ points=0;
  $('rewards').hidden=true;
  fires=[];
  $('shop').inert=board.inert=$('speed').disabled=false;
@@ -86,6 +96,8 @@ function hit(e,d,k){
  e.hp-=e.kind===2&&k!==1?Math.ceil(d*.7):d;
  if(e.hp<=0){
  let [x,y]=pos(e.d),reward=[3,3,5,3,22][e.kind];cash+=reward;
+ points+=reward;
+ if(points>highScore)highScore=record('groveHighScore',points);
  effect('pop',x,y,white,.26);effect('label',x,y-8,gold,.62,{label:'+'+reward});tone(360,.07,.014,'triangle');refresh()
  }
 }
@@ -173,8 +185,7 @@ function tick(dt){
  units=units.filter(e=>e.hp>0);
  if(!queue.length&&!units.length&&!shots.length){
  awardWave();
- fires=[];meteor=aim=playing=false;best=Math.max(best,wave);
- try{localStorage.groveBest=best}catch{}
+ fires=[];meteor=aim=playing=false;best=record('groveBest',Math.max(best,wave));
  tone(1040,.4);refresh()
  }
 }
@@ -315,6 +326,7 @@ $('inspect').onclick=e=>{
 };
 function refresh(){
  $('life').textContent=lives;$('money').textContent=cash;$('wave').textContent=wave;$('best').textContent=best;
+ $('points').textContent=points;$('highScore').textContent=highScore;
  let t=towers.find(t=>t.i===place);
  cards.forEach((b,i)=>{b.classList.toggle('selected',i===choice);b.classList.toggle('poor',cash<types[i][1])})
  $('shop').style.display=t?'none':'grid';$('inspect').style.display=t?'flex':'none';
@@ -365,7 +377,8 @@ $('buildInfo').onclose=()=>{
 };
 function showPause(){
  $('hideLoss').hidden=!dead;
- paused=true;$('title').textContent=dead?'Grove lost!':'Paused';$('score').textContent='Waves cleared  '+(wave-Number(playing))+'  ·  Best  '+best;
+ paused=true;$('title').textContent=dead?'Grove lost!':'Paused';
+ $('score').textContent='Waves cleared  '+(wave-Number(playing))+'  ·  Best  '+best+'\nScore  '+points+'  ·  Best  '+highScore;
  $('resume').style.display=dead?'none':'flex';$('restart').textContent=dead?'Try again':'Restart game';$('modal').showModal()
 }
 $('hideLoss').onclick=()=>{
