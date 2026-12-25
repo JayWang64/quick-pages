@@ -325,6 +325,27 @@ function refresh(){
 $('go').onclick=()=>{if(dead)showPause();else if(!playing)start();else if(meteor){aim=!aim;place=choice=-1;refresh()}};
 $('speed').onclick=()=>{rate=rate===1?2:1;$('speed').textContent=rate+'×'}
 $('sound').append(icon('on'));$('sound').onclick=()=>{sound=!sound;$('sound').replaceChildren(icon(sound?'on':'off'));tone(600)}
+const version=new URL(document.currentScript.src).searchParams.get('v');
+$('version').textContent='v'+version;
+const buildInfo=window.groveBuild;
+if(buildInfo?.version===version){
+ const link=document.createElement('a');
+ link.href='https://github.com/JayWang64/quick-pages/commit/'+buildInfo.commit;
+ link.target='_blank';link.rel='noopener';
+ link.textContent=buildInfo.commit.slice(0,8);
+ $('revision').replaceChildren(link);
+ $('built').textContent=new Date(buildInfo.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
+}
+let pausedBeforeInfo=false;
+$('info').onclick=()=>{
+ pausedBeforeInfo=paused;
+ paused=true;
+ $('buildInfo').showModal()
+};
+$('buildInfo').onclose=()=>{
+ paused=pausedBeforeInfo;
+ if(document.hidden&&playing&&!paused)showPause()
+};
 function showPause(){
  $('hideLoss').hidden=!dead;
  paused=true;$('title').textContent=dead?'Grove lost!':'Paused';$('score').textContent='Waves cleared  '+(wave-Number(playing))+'  ·  Best  '+best;

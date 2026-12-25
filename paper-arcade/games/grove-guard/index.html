@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Grove Guard</title>
 <style>
-@font-face{font-family:pixel;src:url(jersey.ttf?v=12)}
+@font-face{font-family:pixel;src:url(jersey.ttf?v=13)}
 *{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#28304a66,transparent 74%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23212539' d='M15 13h2v6h-2zM13 15h6v2h-6z'/%3E%3C/svg%3E") #131625;color:#fff6df;font:24px/1 pixel,monospace;min-height:100svh;display:grid;place-items:center;user-select:none}
 main{width:min(96vw,1000px,calc((100svh - 307px)*1.846));min-width:min(96vw,660px);padding:12px 0 18px}
@@ -19,6 +19,12 @@ button:active{transform:translateY(2px)}
 button:disabled{cursor:default;color:#a4a8bc}
 @media(hover:hover){button:hover:enabled{filter:brightness(1.16)}}
 .tools button{height:42px;min-width:44px}
+#info span{border:2px solid currentColor;border-radius:50%;width:21px;height:21px;font:bold 16px/18px Georgia,serif}
+#buildInfo h2{margin-bottom:4px}
+#buildInfo dl{display:grid;grid-template-columns:auto 1fr;gap:12px 6px;text-align:left;font-size:22px;user-select:text}
+#buildInfo dt{color:#bdc6e0}
+#buildInfo dd{margin:0;text-align:right}
+#buildInfo a{color:#79eaff;text-underline-offset:3px;font:17px monospace}
 .stats{padding:9px 2.8%;font-size:30px;position:relative}
 #activeWave{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;white-space:nowrap;background:#292e48;color:#ffda76;border:3px solid #101626;border-top:0;border-radius:0 0 9px 9px;padding:1px 13px 4px;font-size:clamp(19px,3vw,26px)}
 #activeWave:empty{display:none}
@@ -71,6 +77,7 @@ header{margin:0 4px 10px}
 #inspect{gap:6px}#details{flex-basis:100%;text-align:center}
 }
 @media(max-width:520px){#board{height: min(78vw,41svh)}}
+@media(max-width:380px){h1{font-size:7vw}header,.tools{gap:3px}.tools button{min-width:34px}}
 @media(orientation:landscape) and (max-height:540px){
 main{width:min(99vw,155svh);min-width:0;padding:0}
 header{position:absolute;right:1%;top:3px}h1{display:none}
@@ -108,7 +115,7 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 </style></head>
 <body><main>
 <header><h1><canvas id="logo" width="24" height="24" style="max-width:48px;width:1em"></canvas><div>GROVE <span>GUARD</span></div></h1>
-<div class="tools"><button id="sound" aria-label="Toggle sound"></button><button id="speed" aria-label="Game speed">1×</button><button id="pause" aria-label="Pause">Ⅱ</button></div></header>
+<div class="tools"><button id="info" aria-label="Build info" aria-haspopup="dialog"><span>i</span></button><button id="sound" aria-label="Toggle sound"></button><button id="speed" aria-label="Game speed">1×</button><button id="pause" aria-label="Pause">Ⅱ</button></div></header>
 <section class="panel">
 <div class="stats">
 <div class="stat"><i data-icon="heart"></i><span id="life"></span></div>
@@ -123,4 +130,14 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 </section>
 <div id="hint" aria-live="polite"></div>
 <dialog class="panel" id="modal"><button id="hideLoss" hidden>Hide</button><h2 id="title"></h2><div id="score"></div><button class="primary" id="resume">Resume</button><button id="restart">Restart</button></dialog>
-</main><script src="art.js?v=12"></script><script src="game.js?v=12"></script></body></html>
+<dialog class="panel" id="buildInfo" aria-labelledby="infoTitle">
+<h2 id="infoTitle">Build info</h2>
+<div class="gold">GROVE GUARD</div>
+<dl>
+<dt>Version</dt><dd id="version"></dd>
+<dt>Source commit</dt><dd id="revision">Local build</dd>
+<dt>Built</dt><dd id="built">Unpublished</dd>
+</dl>
+<form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+</main><script src="art.js?v=13"></script><script src="build.js?v=13"></script><script src="game.js?v=13"></script></body></html>
