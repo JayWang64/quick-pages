@@ -22,7 +22,7 @@ Live pages hosted on GitHub Pages. Click any link to open it.
 - [Five-Minute Frenzy](https://jaywang64.github.io/quick-pages/paper-arcade/games/frenzy/)
   - [Paper edition](https://jaywang64.github.io/quick-pages/paper-arcade/games/frenzy/?paper)
   - [Arcade edition](https://jaywang64.github.io/quick-pages/paper-arcade/games/frenzy/?arcade)
-- [Grove Guard](https://jaywang64.github.io/quick-pages/paper-arcade/games/grove-guard/?v=13) - Endless tower defense with six tower types and a meteor strike each wave.
+- [Grove Guard](https://jaywang64.github.io/quick-pages/paper-arcade/games/grove-guard/?v=1.14) - Endless tower defense with six tower types and a meteor strike each wave.
 - [Input Run](https://jaywang64.github.io/quick-pages/paper-arcade/games/input-run/)
 - [Klaw Quest](https://jaywang64.github.io/quick-pages/paper-arcade/games/klaw-quest/)
   - [Pencil edition](https://jaywang64.github.io/quick-pages/paper-arcade/games/klaw-quest/pencil/)

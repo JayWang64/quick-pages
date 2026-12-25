@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Grove Guard</title>
 <style>
-@font-face{font-family:pixel;src:url(jersey.ttf?v=13)}
+@font-face{font-family:pixel;src:url(jersey.ttf?v=1.14)}
 *{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#28304a66,transparent 74%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23212539' d='M15 13h2v6h-2zM13 15h6v2h-6z'/%3E%3C/svg%3E") #131625;color:#fff6df;font:24px/1 pixel,monospace;min-height:100svh;display:grid;place-items:center;user-select:none}
 main{width:min(96vw,1000px,calc((100svh - 307px)*1.846));min-width:min(96vw,660px);padding:12px 0 18px}
@@ -112,6 +112,11 @@ section.panel{display:grid;grid-template-columns:74% 26%}
  .stats{font-size:21px}
  .stats .stat:has(#best) small{display:none}
 }
+#hint:empty{display:none}
+#rewards:not([hidden]){display:grid;grid-template-columns:1fr auto;width:min(270px,92%);margin:12px auto 0;color:#c1c8e6;font-size:21px;line-height:1.05}
+#rewards dd{margin:0;text-align:right}
+#rewards .gold{border-top:1px solid #545b76;margin-top:4px;padding-top:4px}
+@media(max-height:740px){#rewards:not([hidden]){font-size:18px;margin-top:7px}}
 </style></head>
 <body><main>
 <header><h1><canvas id="logo" width="24" height="24" style="max-width:48px;width:1em"></canvas><div>GROVE <span>GUARD</span></div></h1>
@@ -129,6 +134,12 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 <div class="line"><div id="shop"></div><div id="inspect"></div><button id="go"></button></div>
 </section>
 <div id="hint" aria-live="polite"></div>
+<dl id="rewards" hidden aria-live="polite" aria-label="Wave rewards">
+<dt>Wave cleared</dt><dd id="baseGold"></dd>
+<dt>Meteor unused</dt><dd id="meteorGold"></dd>
+<dt>No enemies through</dt><dd id="perfectGold"></dd>
+<dt class="gold">Grand total</dt><dd class="gold" id="totalGold"></dd>
+</dl>
 <dialog class="panel" id="modal"><button id="hideLoss" hidden>Hide</button><h2 id="title"></h2><div id="score"></div><button class="primary" id="resume">Resume</button><button id="restart">Restart</button></dialog>
 <dialog class="panel" id="buildInfo" aria-labelledby="infoTitle">
 <h2 id="infoTitle">Build info</h2>
@@ -140,4 +151,4 @@ section.panel{display:grid;grid-template-columns:74% 26%}
 </dl>
 <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
-</main><script src="art.js?v=13"></script><script src="build.js?v=13"></script><script src="game.js?v=13"></script></body></html>
+</main><script src="art.js?v=1.14"></script><script src="build.js?v=1.14"></script><script src="game.js?v=1.14"></script></body></html>

@@ -9,6 +9,7 @@ const types=[
 ];
 const names=['Slimes','Runners','Armor','Bats','King slime'];
 let meteor=false,aim=false;
+let startingLives=0;
 let fires=[];
 const blastRadius=42;
 let cash,lives,wave,best=0,playing,paused,dead,units,towers,queue,fx,shots,delay,place,choice,rate=1,sound=true,audioCtx,clock=0,flash=0,hover=-1;
@@ -22,6 +23,7 @@ function tone(f,d=.08,volume=.035,type='square'){
 }
 document.addEventListener('pointerdown',()=>{try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}},true)
 function reset(){
+ $('rewards').hidden=true;
  fires=[];
  $('shop').inert=board.inert=$('speed').disabled=false;
  meteor=aim=false;lives=20;cash=180;wave=0;playing=paused=dead=false;units=[];towers=[];queue=[];shots=[];fx=[];place=choice=-1;rate=1;$('speed').textContent='1×';$('modal').close();refresh()
@@ -45,6 +47,18 @@ function waveLabel(n){
  return 'Wave '+n+': '+names[kind]+' '+roman(count)
 }
 const waveBonus=n=>28+n;
+function awardWave(){
+ const base=waveBonus(wave);
+ const saved=meteor?5:0;
+ const perfect=lives===startingLives?10:0;
+ const total=base+saved+perfect;
+ cash+=total;
+ $('baseGold').textContent='+'+base;
+ $('meteorGold').textContent='+'+saved;
+ $('perfectGold').textContent='+'+perfect;
+ $('totalGold').textContent='+'+total+' gold';
+ $('rewards').hidden=false
+}
 function pattern(n){
  let list=[],special=waveKind(n);
  for(let i=0;i<9+n*2;i++){
@@ -58,6 +72,8 @@ function pattern(n){
 }
 function start(){
  if(playing||paused)return;
+ startingLives=lives;
+ $('rewards').hidden=true;
  meteor=true;wave++;queue=pattern(wave).list;delay=0;playing=true;choice=place=-1;refresh();tone(650,.28)
 }
 function spawn(k){
@@ -156,7 +172,8 @@ function tick(dt){
  })
  units=units.filter(e=>e.hp>0);
  if(!queue.length&&!units.length&&!shots.length){
- fires=[];meteor=aim=playing=false;cash+=waveBonus(wave);best=Math.max(best,wave);
+ awardWave();
+ fires=[];meteor=aim=playing=false;best=Math.max(best,wave);
  try{localStorage.groveBest=best}catch{}
  tone(1040,.4);refresh()
  }
@@ -301,7 +318,7 @@ function refresh(){
  let t=towers.find(t=>t.i===place);
  cards.forEach((b,i)=>{b.classList.toggle('selected',i===choice);b.classList.toggle('poor',cash<types[i][1])})
  $('shop').style.display=t?'none':'grid';$('inspect').style.display=t?'flex':'none';
- let hint=playing?'Tap a tower to upgrade or sell it.':wave?'+'+waveBonus(wave)+' gold bonus':'Pick a tower, then tap a + to build.';
+ let hint=playing?'Tap a tower to upgrade or sell it.':wave?'':'Pick a tower, then tap a + to build.';
  if(place>=0&&!t)hint='Choose a tower to build here.';
  if(choice>=0){let s=spec(choice);hint=s.desc+'  ·  '+s.d+(choice===4?' per pellet':' damage')+'  ·  '+(cash<s.cost?'Need '+(s.cost-cash)+' more gold':'Tap a + to build')}
  if(t){
